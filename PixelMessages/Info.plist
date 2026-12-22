@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Pixel Messages</string>
+	<key>CFBundleName</key>
+	<string>Pixel Messages</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string></string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleDefault</string>
+	<!-- Permissions : micro pour les messages vocaux, photos/caméra
+	     pour envoyer une photo et la photo de profil. Backend en
+	     https, ATS standard, aucune exception. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Pixel Messages utilise le micro uniquement quand tu enregistres un message vocal.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pixel Messages accède à tes photos uniquement quand tu en choisis une à envoyer ou comme photo de profil.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pixel Messages utilise l'appareil photo uniquement quand tu prends une photo à envoyer.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+	</dict>
+</dict>
+</plist>
