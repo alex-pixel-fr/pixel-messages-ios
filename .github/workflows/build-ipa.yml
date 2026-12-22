@@ -1,0 +1,43 @@
+name: Build IPA (non signé)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Versions Xcode
+        run: xcodebuild -version
+      - name: Compiler (sans signature)
+        run: |
+          xcodebuild \
+            -project PixelMessages.xcodeproj \
+            -scheme PixelMessages \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Fabriquer l'IPA
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App trouvée : $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload PixelMessages.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r PixelMessages.ipa Payload
+          ls -lh PixelMessages.ipa
+      - name: Publier l'IPA en artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelMessages-ipa
+          path: PixelMessages.ipa
+          if-no-files-found: error
