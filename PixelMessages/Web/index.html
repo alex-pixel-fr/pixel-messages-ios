@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pixel Messages</title>
-<meta name="description" content="Messagerie Wi-Fi/4G par pseudo @, compatible Pixel Messages Android.">
+<meta name="description" content="Messagerie Wi-Fi/4G par pseudo @ ou numéro de téléphone, compatible Pixel Messages Android.">
 <meta name="theme-color" content="#0b57d0">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,17 +17,22 @@
 <body>
 <header id="topbar">
   <button id="backBtn" class="icon-btn hidden" aria-label="Retour">&#8592;</button>
-  <div id="chatAvatar" class="avatar avatar-small hidden" aria-hidden="true"></div>
-  <div id="titleWrap">
-    <div id="title">Pixel Messages</div>
-    <div id="subtitle"></div>
-  </div>
+  <button id="chatIdentity" class="chat-identity" type="button"
+    aria-label="Ouvrir la fiche contact" disabled>
+    <span id="chatAvatar" class="avatar avatar-small hidden" aria-hidden="true"></span>
+    <span id="titleWrap">
+      <span id="title">Pixel Messages</span>
+      <span id="subtitle"></span>
+    </span>
+  </button>
   <button id="notifBellBtn" class="icon-btn" type="button"
     aria-label="Notifications" title="Notifications">&#128276;</button>
   <button id="settingsBtn" class="icon-btn hidden" type="button"
     aria-label="Paramètres" title="Paramètres">&#9881;</button>
-  <button id="infoBtn" class="icon-btn" type="button"
-    aria-label="Paramètres" title="Paramètres">i</button>
+  <button id="callBtn" class="icon-btn round-action hidden" type="button"
+    aria-label="Appel audio" title="Appel audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></button>
+  <button id="infoBtn" class="icon-btn round-action hidden" type="button"
+    aria-label="Infos" title="Infos">i</button>
 </header>
 
 <div id="installHint" class="hidden">
@@ -43,71 +49,160 @@
     <div class="hero">
       <img src="icon-192.png" alt="" width="84" height="84">
       <h1>Messagerie Wi-Fi / 4G</h1>
-      <p>Discute par pseudo <strong>@…</strong> avec les personnes qui ont
-      Pixel Messages, sur Android ou iPhone. Pas de numéro de téléphone,
-      messages chiffrés de bout en bout.</p>
+      <p>Discute par pseudo <strong>@…</strong> ou par numéro de
+      téléphone avec les personnes qui ont Pixel Messages, sur
+      Android ou iPhone. Messages chiffrés de bout en bout.</p>
     </div>
     <div id="createBox" class="card">
-      <h2>Crée ton pseudo</h2>
-      <label>Ton pseudo
-        <input id="createPseudo" type="text" placeholder="@ton.pseudo"
+      <h2>Crée ton compte</h2>
+      <label>Ton pseudo OU ton numéro de téléphone
+        <input id="createPseudo" type="text"
+          placeholder="@ton.pseudo ou 06 12 34 56 78"
           autocapitalize="none" autocorrect="off" autocomplete="off">
       </label>
+      <p class="hint"><strong>Si tu choisis ton numéro :</strong>
+      toute personne qui connaît ton numéro pourra te trouver et
+      t'écrire sur Pixel Messages. Avec un pseudo @, seules les
+      personnes qui connaissent ton pseudo peuvent te trouver.</p>
+      <label class="check-label">
+        <input id="createShowPhone" type="checkbox">
+        Afficher mon numéro sur mon profil (optionnel)
+      </label>
+      <p class="hint">Case décochée (par défaut) : ton numéro
+      n'est pas affiché sur ton profil. Ça n'empêche pas les
+      personnes qui connaissent déjà ton numéro de te trouver
+      et de t'écrire si tu t'inscris avec lui.</p>
       <label>Nom d'affichage (optionnel)
         <input id="createName" type="text" placeholder="Ton prénom par exemple"
           maxlength="40" autocomplete="off">
       </label>
-      <label>Code secret (6 chiffres ou plus, c'est mieux)
-        <input id="createCode" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="new-password">
+      <label>Mot de passe (8 caractères minimum, lettres, chiffres et symboles acceptés)
+        <input id="createCode" type="password"
+          placeholder="••••••••" autocomplete="new-password">
       </label>
-      <label>Répète le code secret
-        <input id="createCode2" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="new-password">
+      <label>Répète le mot de passe
+        <input id="createCode2" type="password"
+          placeholder="••••••••" autocomplete="new-password">
       </label>
-      <p class="hint">Le code secret sert à te reconnecter avec ton pseudo
-      sur un autre téléphone. Ne le donne à personne.</p>
-      <button id="createBtn" class="primary">Créer mon pseudo</button>
-      <button id="showLoginBtn" class="link">J'ai déjà un pseudo</button>
+      <p class="hint">Le mot de passe sert à te reconnecter avec ton
+      pseudo ou ton numéro sur un autre appareil : cet appareil
+      sera ajouté à ton compte, les autres resteront connectés.
+      Ne le donne à personne.</p>
+      <button id="createBtn" class="primary">Créer mon compte</button>
+      <button id="showLoginBtn" class="link">J'ai déjà un compte</button>
     </div>
     <div id="loginBox" class="card hidden">
       <h2>Se reconnecter</h2>
-      <label>Ton pseudo
-        <input id="loginPseudo" type="text" placeholder="@ton.pseudo"
+      <label>Ton pseudo ou ton numéro de téléphone
+        <input id="loginPseudo" type="text"
+          placeholder="@ton.pseudo ou 06 12 34 56 78"
           autocapitalize="none" autocorrect="off" autocomplete="off">
       </label>
-      <label>Code secret
-        <input id="loginCode" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="current-password">
+      <label><span id="loginCodeLabel">Mot de passe</span>
+        <input id="loginCode" type="password"
+          placeholder="••••••••" autocomplete="current-password">
       </label>
-      <p class="hint">Attention : te reconnecter ici remplace la clé de ton
-      pseudo. Les messages non lus envoyés à ton ancien téléphone
-      deviendront illisibles, et l'historique reste sur l'ancien téléphone.</p>
+      <p class="hint">Te connecter ici ajoute cet iPhone à ton
+      compte : tes autres appareils restent connectés et gardent
+      leur historique. Les nouveaux messages arriveront sur
+      chaque appareil connecté.</p>
       <button id="loginBtn" class="primary">Se connecter</button>
-      <button id="showCreateBtn" class="link">Créer un nouveau pseudo</button>
+      <button id="showCreateBtn" class="link">Créer un nouveau compte</button>
     </div>
   </section>
 
   <!-- Liste des discussions -->
   <section id="viewList" class="view hidden">
+    <nav class="tabs" aria-label="Discussions et amis">
+      <button class="tab active" type="button">Discussions</button>
+      <button id="friendsTabBtn" class="tab" type="button">Amis</button>
+    </nav>
+    <section id="storiesSection" aria-label="Stories">
+      <div id="storiesRow"></div>
+      <p id="storiesStatus" class="hint"></p>
+      <input id="storyInput" type="file"
+        accept="image/*,video/mp4,video/quicktime,.mp4,.mov"
+        class="hidden">
+    </section>
     <div id="emptyList" class="empty hidden">
       <p>Aucune discussion pour le moment.</p>
-      <p>Touche <strong>Nouveau</strong> et rentre le pseudo @ de la personne.</p>
+      <p>Touche <strong>Nouveau</strong> et rentre le pseudo @ ou le
+      numéro de téléphone de la personne.</p>
     </div>
     <ul id="convList"></ul>
     <button id="newBtn" class="fab">&#9998;&nbsp; Nouveau</button>
+  </section>
+
+  <!-- Amis : recherche, demandes, liste -->
+  <section id="viewFriends" class="view hidden">
+    <nav class="tabs" aria-label="Discussions et amis">
+      <button id="discussionsTabBtn" class="tab" type="button">Discussions</button>
+      <button id="friendsTabActive" class="tab active" type="button">Amis</button>
+    </nav>
+    <div class="card amis-menu-card">
+      <button id="menuFriendRequestsBtn" class="amis-menu-row" type="button">
+        <span>Demandes reçues</span>
+        <span id="menuFriendRequestsCount" class="count-circle hidden">0</span>
+      </button>
+      <button id="menuFriendsBtn" class="amis-menu-row" type="button">
+        <span>Amis</span>
+        <span id="menuFriendsCount" class="count-circle hidden">0</span>
+      </button>
+      <button id="menuMessageRequestsBtn" class="amis-menu-row" type="button"
+        aria-expanded="false">
+        <span>Demandes de message</span>
+        <span id="menuMessageRequestsCount" class="count-circle hidden">0</span>
+      </button>
+    </div>
+    <div class="card hidden" id="messageRequestsCard">
+      <h2 id="messageRequestsTitle">Demandes de message</h2>
+      <p class="hint">Personnes qui ne sont ni tes amis ni des
+      contacts déjà acceptés. Accepter ouvre la discussion normale,
+      Ignorer supprime et met en silence 30 jours, Bloquer
+      empêche durablement messages, demandes d'ami et stories.</p>
+      <div id="messageRequests"></div>
+    </div>
+    <div class="card">
+      <h2>Rechercher un profil</h2>
+      <label>@pseudo, nom ou numéro de téléphone
+        <input id="friendSearch" type="text"
+          placeholder="@pseudo, prénom ou 06 12 34 56 78"
+          autocapitalize="none" autocorrect="off" autocomplete="off">
+      </label>
+      <button id="friendSearchBtn" class="primary" type="button">Chercher</button>
+      <div id="friendResults"></div>
+    </div>
+    <div class="card" id="friendRequestsCard">
+      <h2 id="friendRequestsTitle">Demandes reçues</h2>
+      <div id="friendRequests"></div>
+    </div>
+    <div class="card" id="friendListCard">
+      <h2>Mes amis</h2>
+      <div id="friendList"></div>
+    </div>
+    <div class="card hidden" id="blockedCard">
+      <h2>Personnes bloquées</h2>
+      <p class="hint">Elles ne peuvent plus t'envoyer de
+      messages, de demandes d'ami ni de stories visibles ici.</p>
+      <div id="blockedList"></div>
+    </div>
+    <div class="card hidden" id="friendOutgoingCard">
+      <h2>Demandes envoyées</h2>
+      <div id="friendOutgoing"></div>
+    </div>
   </section>
 
   <!-- Nouvelle discussion : @ de la personne -->
   <section id="viewNew" class="view hidden">
     <div class="card">
       <h2>Nouvelle discussion Wi-Fi</h2>
-      <label>Pseudo de la personne à contacter
-        <input id="contactPseudo" type="text" placeholder="@pseudo"
+      <label>Pseudo ou numéro de la personne à contacter
+        <input id="contactPseudo" type="text"
+          placeholder="@pseudo ou 06 12 34 56 78"
           autocapitalize="none" autocorrect="off" autocomplete="off">
       </label>
       <p class="hint">La personne doit avoir Pixel Messages (Android ou
-      iPhone) et son propre pseudo.</p>
+      iPhone) et son propre compte (pseudo ou numéro).</p>
       <button id="startChatBtn" class="primary">Discuter</button>
     </div>
   </section>
@@ -138,7 +233,7 @@
     </div>
   </section>
 
-  <!-- Paramètres : profil, pseudo, code, notifications, limites -->
+  <!-- Paramètres : profil, pseudo, mot de passe, notifications, limites -->
   <section id="viewInfo" class="view hidden">
     <div class="card">
       <h2>Mon profil</h2>
@@ -154,12 +249,40 @@
           maxlength="40" autocomplete="off">
       </label>
       <button id="saveNameBtn" class="primary" type="button">Enregistrer le nom</button>
-      <button id="avatarBtn" class="link" type="button">Choisir / changer la photo de profil</button>
+      <button id="avatarBtn" class="primary" type="button">Choisir une photo de profil</button>
       <input id="avatarInput" type="file" accept="image/*" class="hidden">
       <button id="removeAvatarBtn" class="link hidden" type="button">Supprimer la photo de profil</button>
-      <p class="hint">Ton nom et ta photo sont visibles par les
-      personnes qui connaissent ton pseudo. La photo est réduite en
-      petite vignette carrée avant l'envoi.</p>
+      <p class="hint">Photo de profil : touche le bouton pour la
+      mettre ou la changer, ou « Supprimer la photo de profil »
+      pour l'enlever. Ton nom et ta photo sont visibles par les
+      personnes qui connaissent ton pseudo (discussions, amis,
+      stories). Tu déplaceras la photo et zoomeras : la partie
+      dans le rond deviendra ta photo de profil.</p>
+    </div>
+    <div class="card" id="phoneCard">
+      <h2>Mon numéro de téléphone</h2>
+      <p id="phoneStatus" class="hint"></p>
+      <label>Numéro à lier à mon pseudo
+        <input id="phoneInput" type="text"
+          placeholder="06 12 34 56 78 ou +33 6 12 34 56 78"
+          autocapitalize="none" autocorrect="off" autocomplete="off"
+          inputmode="tel">
+      </label>
+      <label class="check-label">
+        <input id="phoneShow" type="checkbox">
+        Afficher mon numéro sur mon profil
+      </label>
+      <p class="hint"><strong>Attention :</strong> dès que ton
+      numéro est lié, toute personne qui connaît ton numéro peut
+      te trouver et t'écrire sur Pixel Messages, même si la case
+      d'affichage est décochée. La case contrôle seulement si le
+      numéro est affiché sur ton profil. Sans la case, il n'est
+      pas affiché.</p>
+      <button id="linkPhoneBtn" class="primary" type="button">Lier mon numéro</button>
+      <button id="sharePhoneBtn" class="primary hidden" type="button">Partager mon numéro</button>
+      <button id="copyPhoneBtn" class="link hidden" type="button">Copier mon numéro</button>
+      <p class="hint">Donne ton numéro comme un pseudo : on peut te trouver et t'écrire avec lui sur Pixel Messages.</p>
+      <button id="unlinkPhoneBtn" class="link hidden" type="button">Retirer mon numéro</button>
     </div>
     <div class="card" id="changePseudoCard">
       <h2>Changer mon pseudo @</h2>
@@ -167,9 +290,9 @@
         <input id="newPseudo" type="text" placeholder="@nouveau.pseudo"
           autocapitalize="none" autocorrect="off" autocomplete="off">
       </label>
-      <label>Code secret actuel
-        <input id="changePseudoCode" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="current-password">
+      <label><span id="changePseudoCodeLabel">Mot de passe actuel</span>
+        <input id="changePseudoCode" type="password"
+          placeholder="••••••••" autocomplete="current-password">
       </label>
       <p class="hint">Ton historique, tes clés, ton nom et ta photo ne
       changent pas. L'ancien pseudo ne pourra plus être réutilisé,
@@ -181,29 +304,33 @@
       <button id="changePseudoBtn" class="primary" type="button">Changer mon pseudo</button>
     </div>
     <div class="card" id="changeCodeCard">
-      <h2>Changer le code secret</h2>
-      <label>Code secret actuel
-        <input id="oldCode" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="current-password">
+      <h2>Changer le mot de passe</h2>
+      <label><span id="oldCodeLabel">Mot de passe actuel</span>
+        <input id="oldCode" type="password"
+          placeholder="••••••••" autocomplete="current-password">
       </label>
-      <label>Nouveau code secret (6 chiffres ou plus, c'est mieux)
-        <input id="newCode" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="new-password">
+      <label>Nouveau mot de passe (8 caractères minimum, lettres, chiffres et symboles acceptés)
+        <input id="newCode" type="password"
+          placeholder="••••••••" autocomplete="new-password">
       </label>
-      <label>Répète le nouveau code secret
-        <input id="newCode2" type="password" inputmode="numeric"
-          placeholder="••••••" autocomplete="new-password">
+      <label>Répète le nouveau mot de passe
+        <input id="newCode2" type="password"
+          placeholder="••••••••" autocomplete="new-password">
       </label>
-      <p class="hint">Le nouveau code servira à te reconnecter avec
+      <p class="hint" id="changeCodeHint">Le nouveau mot de passe servira à te reconnecter avec
       ton pseudo. Tes discussions et tes clés ne changent pas.</p>
-      <button id="changeCodeBtn" class="primary" type="button">Changer le code secret</button>
+      <button id="changeCodeBtn" class="primary" type="button">Changer le mot de passe</button>
     </div>
     <div class="card" id="logoutCard">
       <h2>Se déconnecter</h2>
-      <p class="hint">Tu pourras te reconnecter avec ton pseudo et ton
-      code secret. L'historique reste sur cet iPhone. Attention :
-      les messages non lus chiffrés pour ta clé actuelle deviendront
-      illisibles après la reconnexion.</p>
+      <p class="hint">La déconnexion retire seulement cet iPhone
+      de ton compte : tes autres appareils restent connectés.
+      L'historique reste sur cet iPhone. Tu pourras te
+      reconnecter ici avec ton pseudo ou ton numéro et ton mot de
+      passe ; cet iPhone sera alors réajouté à ton compte. Les
+      messages non lus destinés à cet iPhone deviendront
+      illisibles après la reconnexion, mais tes autres appareils
+      garderont les leurs.</p>
       <button id="logoutBtn" class="danger" type="button">Se déconnecter</button>
     </div>
     <div class="card">
@@ -222,7 +349,7 @@
       <p class="hint">Ensuite : notification locale dès qu'un message
       Wi-Fi arrive pendant que l'appli est ouverte ou récemment passée
       en arrière-plan (tant qu'iOS la laisse tourner), recherche de
-      nouveaux messages toutes les 1,5 secondes, et badge compteur sur
+      nouveaux messages toutes les 3 secondes en discussion, 8 secondes sur la liste, et badge compteur sur
       l'icône si iOS le permet. Selon tes réglages iOS, la bannière
       peut ne pas s'afficher quand l'appli est déjà au premier plan :
       la notification va alors dans le centre de notifications.</p>
@@ -238,13 +365,36 @@
     <div class="card">
       <h2>À savoir</h2>
       <ul class="limits">
+        <li><strong>Stories</strong> : photo ou vidéo visible 24 h
+        par tes amis et contacts de discussions (appareils à jour
+        seulement), 5 actives maximum. Photo réduite à 1080 px /
+        720 Ko maximum. Vidéo MP4/MOV de 720 Ko et 30 secondes
+        maximum, sans transcodage : une vidéo d'iPhone normale est
+        presque toujours trop lourde, et un MOV peut ne pas se
+        lire sur Android.</li>
+        <li><strong>Demandes de message</strong> : un inconnu (ni
+        ami ni contact déjà accepté) ne crée pas de discussion.
+        Ses 10 premiers messages maximum attendent dans Amis &gt;
+        Demandes de message ; au-delà, ils sont jetés sans être
+        stockés. Accepter, Ignorer (silence 30 jours) ou Bloquer
+        (messages, demandes d'ami et stories empêchés).</li>
+        <li><strong>Appels audio</strong> : bouton téléphone dans
+        une discussion, si ton navigateur et un appareil de la
+        personne sont compatibles (Android 6 minimum côté
+        Android, appli à jour des deux côtés). L'appli doit être
+        ouverte des deux côtés (pas de sonnerie appli fermée),
+        et certains réseaux (NAT symétrique, sans relais TURN)
+        peuvent empêcher la connexion : dans ce cas, envoie un
+        message vocal.</li>
         <li>Texte, photos et messages vocaux, chiffrés de bout en bout.
         Photo réduite à 1024 px maximum (environ 200 Ko), vocal de
         60 secondes maximum.</li>
-        <li>Un vocal envoyé depuis Android ne se lit pas sur
-        iPhone (format AMR non lu par Safari, bouton désactivé dans
-        la bulle) ; un vocal enregistré
-        ici part au format du navigateur (MP4/AAC le plus souvent).
+        <li>Un ancien vocal Android au format AMR se lit ici :
+        touche le bouton Lire de la bulle, il est converti sur
+        l'iPhone au moment de la lecture. Les nouveaux vocaux
+        Android (AAC/MP4) se lisent directement. Un vocal
+        enregistré ici part au format du navigateur (MP4/AAC le
+        plus souvent).
         Pour enregistrer : appuie longtemps sur le micro, relâche
         pour envoyer, glisse vers le haut pendant l'appui pour
         annuler. Un appui court garde les boutons Annuler / Envoyer.</li>
@@ -253,7 +403,7 @@
         récente ; avec une ancienne version, tu verras
         seulement Envoyé / Reçu.</li>
         <li>Notifications locales quand l'appli est ouverte ou
-        récemment en arrière-plan, recherche toutes les 1,5 secondes,
+        récemment en arrière-plan, recherche toutes les 3 secondes en discussion et 8 secondes sur la liste,
         badge compteur si iOS le permet. Mais pas de notification
         instantanée appli fermée : iOS exige PWA installée sur
         l'écran d'accueil (iOS 16.4+) + Web Push avec serveur VAPID,
@@ -269,15 +419,59 @@
         (engrenage) : historique et clés inchangés, ancien pseudo
         non réutilisable, les contacts à jour qui écrivent à
         l'ancien arrivent sur le nouveau. Préviens tes contacts.</li>
-        <li>Se déconnecter (Paramètres) efface ta session sur cet
-        iPhone mais garde l'historique ; reconnexion avec ton
-        pseudo et ton code secret, les non-lus chiffrés pour
-        l'ancienne clé deviennent illisibles.</li>
+        <li>Se déconnecter (Paramètres) retire seulement cet
+        iPhone de ton compte et garde l'historique ; tes autres
+        appareils restent connectés. Reconnexion avec ton pseudo
+        ou ton numéro et ton mot de passe : cet iPhone est réajouté.</li>
+        <li>Ton compte peut être connecté sur plusieurs appareils
+        à la fois : les nouveaux messages et tes messages envoyés
+        arrivent sur chacun.</li>
         <li>Ton pseudo et tes discussions sont gardés sur cet iPhone.
         Si tu effaces les données de Safari, tu devras te reconnecter
-        avec ton pseudo et ton code secret.</li>
+        avec ton pseudo ou ton numéro et ton mot de passe.</li>
       </ul>
       <p id="myPseudoInfo" class="hint"></p>
+      <p id="quotaDiagnostic" class="hint"></p>
+    </div>
+
+    <div class="card hidden" id="adminCard">
+      <h2>Mode admin</h2>
+      <p class="hint">Mode normal par défaut. Utilisateurs du serveur : liste, création, suppression, après vérification par ton @ et le mot de passe de ton compte Pixel. Session de 10 minutes maximum, quitter à tout moment.</p>
+      <div id="adminVerifyBox">
+        <label>Ton @
+          <input id="adminPseudo" type="text" value="@alex92"
+            autocapitalize="none" autocorrect="off" autocomplete="off">
+        </label>
+        <label>Mot de passe du compte Pixel
+          <input id="adminCode" type="password" inputmode="text"
+            autocapitalize="off" autocorrect="off" spellcheck="false"
+            placeholder="••••••" autocomplete="current-password">
+        </label>
+        <button id="adminVerifyBtn" class="primary" type="button">Vérifier</button>
+      </div>
+      <div id="adminPanel" class="hidden">
+        <p class="hint" id="adminStatus"></p>
+        <div id="adminUsers"></div>
+        <h3>Créer un utilisateur</h3>
+        <label>Pseudo @…
+          <input id="adminNewPseudo" type="text" placeholder="@pseudo"
+            autocapitalize="none" autocorrect="off" autocomplete="off">
+        </label>
+        <label>Nom d'affichage (optionnel)
+          <input id="adminNewName" type="text" maxlength="40" autocomplete="off">
+        </label>
+        <label>Mot de passe du nouveau compte (8 caractères minimum)
+          <input id="adminNewCode" type="password"
+            placeholder="••••••••" autocomplete="new-password">
+        </label>
+        <label>Répète le mot de passe
+          <input id="adminNewCode2" type="password"
+            placeholder="••••••••" autocomplete="new-password">
+        </label>
+        <button id="adminCreateBtn" class="primary" type="button">Créer l'utilisateur</button>
+        <button id="adminRefreshBtn" class="link" type="button">Actualiser la liste</button>
+        <button id="adminLockBtn" class="link" type="button">Quitter le mode admin</button>
+      </div>
     </div>
   </section>
 </main>
@@ -285,6 +479,103 @@
 <div id="photoOverlay" class="hidden" role="dialog" aria-label="Photo en plein écran">
   <img id="photoOverlayImg" alt="Photo reçue">
   <button id="photoOverlayClose" aria-label="Fermer">&#10005;</button>
+</div>
+
+<div id="storyOverlay" class="hidden" role="dialog" aria-label="Story">
+  <div id="storyMedia"></div>
+  <button id="storyPrev" type="button" class="story-zone story-zone-left" aria-label="Story précédente"></button>
+  <button id="storyNext" type="button" class="story-zone story-zone-right" aria-label="Story suivante"></button>
+  <div id="storyHead">
+    <div id="storyAvatar" class="avatar avatar-small" aria-hidden="true"></div>
+    <div id="storyAuthor"></div>
+    <button id="storyClose" type="button" aria-label="Fermer">&#10005;</button>
+  </div>
+  <p id="storyStatus"></p>
+  <div id="storyActions" class="hidden">
+    <button id="storyViewers" type="button">Spectateurs…</button>
+    <button id="storyDelete" type="button">Supprimer</button>
+  </div>
+  <div id="storyViewersOverlay" class="hidden" role="dialog" aria-label="Spectateurs">
+    <div id="storyViewersCard">
+      <div id="storyViewersTitle">Spectateurs</div>
+      <div id="storyViewersList"></div>
+      <button id="storyViewersClose" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="storyAudienceOverlay" class="hidden" role="dialog" aria-label="Audience de la story">
+  <div id="storyAudienceCard">
+    <h2>Qui peut voir ta story ?</h2>
+    <button class="story-audience-btn" data-story-audience="public" type="button"><strong>Public</strong><span>Tout le monde peut la voir</span></button>
+    <button class="story-audience-btn" data-story-audience="friends" type="button"><strong>Amis seulement</strong><span>Seuls tes amis peuvent la voir</span></button>
+    <button class="story-audience-btn" data-story-audience="private" type="button"><strong>Privée</strong><span>Que toi, personne d'autre</span></button>
+    <button id="storyAudienceCancel" class="link" type="button">Annuler</button>
+  </div>
+</div>
+
+<div id="contactOverlay" class="hidden" role="dialog" aria-label="Fiche contact">
+  <div id="contactCard">
+    <button id="contactClose" type="button" aria-label="Fermer">&#10005;</button>
+    <div id="contactAvatar" class="avatar avatar-contact" aria-hidden="true"></div>
+    <div id="contactName" title="Appuie 1 seconde pour personnaliser"></div>
+    <div id="contactSheetPseudo" class="hint"></div>
+    <div id="contactOriginal" class="hint hidden"></div>
+    <div id="contactPhone" class="hidden"></div>
+    <button id="contactFriendBtn" class="friend-btn" type="button">Ajouter</button>
+    <p class="hint">Appuie 1 seconde sur le nom pour le personnaliser juste pour toi.</p>
+    <div id="customNameBox" class="hidden">
+      <label>Nom juste pour toi
+        <input id="customNameInput" type="text" maxlength="40"
+          placeholder="Nom personnalisé" autocomplete="off">
+      </label>
+      <p class="hint">Ce nom s'affichera seulement sur cet appareil. La personne ne le verra pas. Laisse vide pour revenir à son nom de profil.</p>
+      <button id="customNameSave" class="primary" type="button">Enregistrer</button>
+      <button id="customNameCancel" class="link" type="button">Annuler</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="avatarCropOverlay" class="hidden" role="dialog" aria-label="Rogner la photo de profil">
+  <div id="avatarCropCard">
+    <h2>Photo de profil</h2>
+    <p class="hint">Déplace la photo et zoome : la partie dans le rond sera ta photo de profil.</p>
+    <canvas id="avatarCropCanvas" width="640" height="640"></canvas>
+    <label class="avatar-crop-zoom">Zoom
+      <input id="avatarCropZoom" type="range" min="100" max="400" value="100">
+    </label>
+    <div class="avatar-crop-actions">
+      <button id="avatarCropCancel" class="link" type="button">Annuler</button>
+      <button id="avatarCropConfirm" class="primary" type="button">Valider</button>
+    </div>
+  </div>
+</div>
+
+<div id="callOverlay" class="hidden" role="dialog" aria-label="Appel audio">
+  <div id="callCard">
+    <div id="callAvatar" class="avatar avatar-call" aria-hidden="true"></div>
+    <div id="callName"></div>
+    <div id="callPeerId" class="hint"></div>
+    <div id="callStatus" role="status">Appel…</div>
+    <div id="callDuration"></div>
+    <audio id="callRemoteAudio" autoplay playsinline></audio>
+    <div id="callActions">
+      <button id="callDeclineBtn" class="call-action call-decline hidden" type="button">Refuser</button>
+      <button id="callAcceptBtn" class="call-action call-accept hidden" type="button">Accepter</button>
+      <button id="callMuteBtn" class="call-action call-mute hidden" type="button" aria-pressed="false">Couper le micro</button>
+      <button id="callHangupBtn" class="call-action call-hangup hidden" type="button">Raccrocher</button>
+    </div>
+  </div>
+</div>
+
+<div id="callNoticeOverlay" class="hidden" role="dialog" aria-label="Appel audio impossible">
+  <div id="callNoticeCard">
+    <h2>Appel audio impossible</h2>
+    <p id="callNoticeText"></p>
+    <button id="callNoticeVoiceBtn" class="primary" type="button">Envoyer un message vocal</button>
+    <button id="callNoticeCloseBtn" class="link" type="button">Fermer</button>
+  </div>
 </div>
 
 <div id="toast" class="hidden" role="alert"></div>

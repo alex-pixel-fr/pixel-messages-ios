@@ -4,7 +4,7 @@ Coquille native iOS minimale (Swift, WKWebView plein écran) autour des
 fichiers web testés de `~/workspace/pixel-messages-iphone/`, pour
 installer la messagerie Wi-Fi/4G par pseudo @ sur iPhone via un store
 alternatif. Aucun SMS, aucun Gemini, protocole et crypto inchangés
-(`crypto.js` copié tel quel). Version 1.1 : PWA à jour du 22/12/2026 — photos, vocaux, emojis, nom et photo de profil, statuts Envoyé/Reçu/Vu, Paramètres avec changement de @ et de code, déconnexion. Permissions iOS micro/photos/caméra déclarées pour vocaux et photos.
+(`crypto.js` copié tel quel). Version 1.1 : PWA à jour du 22/12/2026 — photos, vocaux, emojis, nom et photo de profil, statuts Envoyé/Reçu/Vu, Paramètres avec changement de @ et de code, déconnexion. Permissions iOS micro/photos/caméra déclarées pour vocaux et photos. Version 3.24 (build 46, alignée Android 3.24/code 46) : appels audio WebRTC feat:7 (Web/ synchronisé, cache v32) — seuls un ami ou un contact accepté peuvent faire sonner, un inconnu ou un bloqué reste en silence, comme Android. WKWebView iOS 15+ fournit getUserMedia/RTCPeerConnection, permission micro accordée dans le délégué natif, lecture média inline + autoplay de l'audio distant activés ; à valider sur vrai iPhone (micro, audio, NAT sans TURN, pas de sonnerie appli fermée).
 
 ## Pourquoi un schéma custom
 

@@ -81,6 +81,14 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         // Données persistantes (pseudo, clés, historique en localStorage).
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
+        // Appels audio WebRTC (feat:7) : l'audio distant doit
+        // pouvoir démarrer sans geste frais (côté appelant, la
+        // réponse arrive par polling, hors geste utilisateur).
+        // getUserMedia/RTCPeerConnection existent dans WKWebView
+        // depuis iOS 14.3 (cible 15.0) ; permission micro via
+        // requestMediaCapturePermissionFor ci-dessous + Info.plist.
+        configuration.mediaTypesRequiringUserActionForPlayback = []
+        configuration.allowsAirPlayForMediaPlayback = true
 
         // Signale au JS qu'on est dans l'appli native (pas de hint
         // d'installation Safari, pas de service worker).
@@ -122,7 +130,7 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         }
     }
 
-    // Micro (messages vocaux) : iOS demande l'autorisation système
+    // Micro (messages vocaux + appels audio WebRTC) : iOS demande l'autorisation système
     // via NSMicrophoneUsageDescription, on accorde côté WebView.
     @available(iOS 15.0, *)
     func webView(_ webView: WKWebView,

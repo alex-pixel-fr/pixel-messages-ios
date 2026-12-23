@@ -21,12 +21,23 @@ body {
   font-size: 13px; color: #5f6368; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
-#titleWrap { flex: 1; min-width: 0; }
+#titleWrap { flex: 1; min-width: 0; display: block; text-align: left; }
+#title, #subtitle { display: block; }
+.chat-identity {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+  border: none; background: transparent; color: inherit;
+  padding: 4px 2px; margin: 0; cursor: pointer; text-align: left;
+  font: inherit;
+}
+.chat-identity:disabled { cursor: default; opacity: 1; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%; border: none;
   background: transparent; font-size: 20px; color: #0b57d0; cursor: pointer;
 }
-#infoBtn { border: 2px solid #0b57d0; font-weight: 700; font-size: 16px; }
+.round-action { background:#d3e3fd; flex:none; display:flex; align-items:center; justify-content:center; }
+.round-action svg { width:22px; height:22px; fill:#0b57d0; }
+#infoBtn { font-weight:700; font-size:19px; font-family:Georgia,serif; }
+.conv-delete { display:block; margin:4px 0 0 auto; width:28px; height:28px; border:none; border-radius:50%; background:#e9eef6; color:#5f6368; font-size:18px; line-height:1; cursor:pointer; }
 #notifBellBtn { position: relative; font-size: 19px; }
 #notifBellBtn.needs-attention::after {
   content: ""; position: absolute; top: 5px; right: 5px;
@@ -63,6 +74,11 @@ input[type="text"], input[type="password"] {
   background: #fff; color: #1f1f1f; outline: none;
 }
 input:focus { border-color: #0b57d0; }
+.check-label { display: flex; align-items: center; gap: 10px;
+  font-size: 15px; color: #1f1f1f; cursor: pointer; }
+.check-label input[type="checkbox"] { width: 22px; height: 22px;
+  flex: none; accent-color: #0b57d0; }
+.voice-note a { color: inherit; font-weight: 600; }
 .hint { font-size: 13px; color: #5f6368; line-height: 1.45; }
 button.primary {
   display: block; width: 100%; padding: 14px; border: none;
@@ -343,4 +359,342 @@ button.link {
   #recordBar button { background: #2a2b2e; color: #f2b8b5; }
   #installHint { background: #004a77; color: #e3e3e3; }
   #busy { background: rgba(19,19,20,.6); }
+}
+
+/* Amis */
+.tabs { display: flex; gap: 8px; margin: 4px 0 14px; }
+.tab {
+  flex: 1; border: none; border-radius: 999px; padding: 11px 14px;
+  background: #d3e3fd; color: #0b57d0; font-size: 15px;
+  font-weight: 600; cursor: pointer;
+}
+.tab.active { background: #0b57d0; color: #fff; }
+.friend-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  border-top: 1px solid #e3e8f2;
+}
+.friend-row:first-child { border-top: none; }
+.friend-actions { display: flex; gap: 8px; flex: none; }
+.friend-btn {
+  border: none; border-radius: 999px; padding: 9px 14px;
+  background: #0b57d0; color: #fff; font-size: 14px;
+  font-weight: 600; cursor: pointer;
+}
+.friend-btn.secondary { background: #d3e3fd; color: #0b57d0; }
+.friend-empty { color: #5f6368; font-size: 15px; margin: 4px 0; }
+
+/* Fiche contact (bouton i) */
+#contactOverlay {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+#contactCard {
+  position: relative; width: 100%; max-width: 380px;
+  background: #fff; border-radius: 28px; padding: 28px 22px 18px;
+  text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.28);
+}
+#contactClose {
+  position: absolute; top: 12px; right: 12px;
+  width: 38px; height: 38px; border: none; border-radius: 50%;
+  background: #e9eef6; color: #444746; font-size: 16px; cursor: pointer;
+}
+.avatar-contact { width: 84px; height: 84px; font-size: 34px; margin: 0 auto; }
+#contactName {
+  font-size: 23px; font-weight: 650; margin-top: 14px;
+  padding: 4px 8px; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; touch-action: manipulation;
+}
+#contactPseudo { font-size: 15px; }
+#contactOriginal { margin-top: 6px; }
+#contactPhone { font-size: 16px; font-weight: 600; margin-top: 12px; }
+#customNameBox { text-align: left; margin-top: 14px; }
+@media (prefers-color-scheme: dark) {
+  #contactCard { background: #211f26; color: #e6e0e9; }
+  #contactClose { background: #2e3138; color: #e6e0e9; }
+}
+
+/* Stories (rangée Discussions + viewer plein écran) */
+#storiesSection { margin: 2px 0 10px; }
+#storiesRow {
+  display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 2px;
+  scrollbar-width: none;
+}
+#storiesRow::-webkit-scrollbar { display: none; }
+.story-tile {
+  flex: none; width: 72px; border: none; background: transparent;
+  color: inherit; cursor: pointer; padding: 0; text-align: center;
+  font: inherit;
+}
+.story-ring {
+  width: 64px; height: 64px; margin: 0 auto; border-radius: 50%;
+  padding: 3px; background: #1a73e8;
+  display: flex; align-items: center; justify-content: center;
+}
+.story-ring .avatar { width: 100%; height: 100%; border: 2px solid #f8fafd; }
+.story-add-ring {
+  background: transparent; padding: 0;
+}
+.story-ring.mine-ring {
+  background: linear-gradient(45deg, #1a73e8, #e91e63);
+}
+.story-tile-label {
+  display: block; margin-top: 5px; font-size: 12px; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#storiesStatus { margin: 4px 2px 0; min-height: 16px; }
+#storyOverlay {
+  position: fixed; inset: 0; z-index: 70; background: #000; color: #fff;
+}
+#storyMedia {
+  position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center;
+}
+#storyMedia img, #storyMedia video {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.story-zone {
+  position: absolute; top: 110px; bottom: 110px; width: 90px;
+  border: none; background: transparent; cursor: pointer; z-index: 2;
+}
+.story-zone-left { left: 0; }
+.story-zone-right { right: 0; }
+.story-zone:disabled { display: none; }
+#storyHead {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
+  background: linear-gradient(rgba(0,0,0,.55), transparent);
+}
+#storyAuthor {
+  flex: 1; min-width: 0; font-weight: 650; font-size: 17px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 1px 4px #000;
+}
+#storyClose {
+  width: 48px; height: 48px; border: none; flex: none;
+  background: transparent; color: #fff; font-size: 30px;
+  cursor: pointer; text-shadow: 0 1px 4px #000;
+}
+#storyStatus {
+  position: absolute; left: 16px; right: 16px; bottom: 84px;
+  z-index: 3; text-align: center; margin: 0; font-size: 14px;
+  text-shadow: 0 1px 4px #000;
+}
+#storyActions {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(0,0,0,.55));
+}
+#storyActions.hidden { display: none; }
+#storyViewers {
+  border: none; background: transparent; color: #fff;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  padding: 10px 6px; text-shadow: 0 1px 4px #000;
+}
+#storyDelete {
+  border: none; border-radius: 999px; padding: 11px 18px;
+  cursor: pointer; background: #b3261e; color: #fff;
+  font-size: 15px; font-weight: 700;
+}
+#storyViewersOverlay {
+  position: absolute; inset: 0; z-index: 4;
+  background: rgba(0,0,0,.55); display: flex;
+  align-items: center; justify-content: center; padding: 20px;
+}
+#storyViewersOverlay.hidden { display: none; }
+#storyViewersCard {
+  background: #fff; color: #1f1f1f; border-radius: 24px;
+  padding: 20px; width: 100%; max-width: 360px;
+  max-height: 70vh; overflow-y: auto;
+}
+#storyViewersTitle { font-size: 19px; font-weight: 700; margin-bottom: 12px; }
+.story-viewer-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 9px 4px; border: none; border-top: 1px solid #e3e8f2;
+  background: transparent; color: inherit; text-align: left;
+  cursor: pointer; font: inherit; box-sizing: border-box;
+}
+.story-viewer-avatar { width: 44px; height: 44px; font-size: 19px; flex: none; }
+.story-viewer-texts { display: flex; flex-direction: column; min-width: 0; }
+.story-viewer-row:first-child { border-top: none; }
+.story-viewer-name { font-size: 16px; font-weight: 600; }
+.story-viewer-sub { font-size: 13px; opacity: .65; }
+#storyViewersClose {
+  width: 100%; margin-top: 14px; border: none; border-radius: 999px;
+  padding: 12px; background: #0b57d0; color: #fff;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+/* Anneau bleu story autour de la photo dans les discussions */
+.conv-story-ring {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  padding: 3px; background: #1a73e8; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box;
+}
+.conv-story-ring .avatar { width: 100%; height: 100%; }
+.story-add-wrap { position: relative; display: block; width: 64px; height: 64px; margin: 0 auto; }
+.story-add-wrap .story-ring { width: 64px; height: 64px; box-sizing: border-box; }
+.story-add-wrap .story-ring .avatar { width: 100%; height: 100%; }
+.story-add-plus {
+  position: absolute; right: 0; bottom: 0; width: 22px; height: 22px;
+  border-radius: 50%; background: #1a73e8; color: #fff;
+  font-size: 16px; font-weight: 700; line-height: 22px;
+  border: 2px solid #f8fafd; box-sizing: border-box;
+}
+
+/* Amis : lignes du haut + compteurs ronds, demandes de message */
+.amis-menu-card { padding: 8px 20px; }
+.amis-menu-row {
+  display: flex; align-items: center; width: 100%; gap: 10px;
+  border: none; border-top: 1px solid #e3e8f2; background: transparent;
+  color: inherit; font: inherit; font-size: 17px; font-weight: 600;
+  padding: 15px 0; cursor: pointer; text-align: left;
+}
+.amis-menu-row:first-child { border-top: none; }
+.amis-menu-row span:first-child { flex: 1; }
+#menuMessageRequestsBtn {
+  position: relative; justify-content: flex-start; padding: 9px 0;
+}
+#menuMessageRequestsBtn span:first-child {
+  flex: 1; text-align: left;
+}
+#contactFriendBtn { margin-top: 16px; min-width: 180px; }
+#menuMessageRequestsBtn .count-circle {
+  position: absolute; right: 0; flex: none;
+  min-width: 26px; height: 26px; box-sizing: border-box;
+}
+.count-circle {
+  flex: none; min-width: 26px; height: 26px; padding: 0 7px;
+  border-radius: 999px; background: #0b57d0; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+}
+.msg-request {
+  border-top: 1px solid #e3e8f2; padding: 14px 0;
+}
+.msg-request:first-child { border-top: none; }
+.msg-request-head { display: flex; align-items: center; gap: 12px; }
+.msg-request-msgs { margin: 10px 0 4px 64px; display: flex; flex-direction: column; gap: 5px; }
+.msg-request-bubble {
+  align-self: flex-start; max-width: 92%; background: #e9eef6; color: #1f1f1f;
+  border-radius: 16px; border-bottom-left-radius: 5px;
+  padding: 8px 12px; font-size: 15px; line-height: 1.35;
+  white-space: pre-wrap; word-break: break-word;
+}
+.msg-request-bubble img {
+  display: block; max-width: 220px; max-height: 220px;
+  border-radius: 10px; cursor: pointer;
+}
+.msg-request-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0 64px; }
+.msg-request-actions .friend-btn.danger { background: #fce8e6; color: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  .story-ring .avatar { border-color: #131314; }
+  .amis-menu-row, .msg-request { border-color: #2a2b2e; }
+  .msg-request-bubble { background: #2a2b2e; color: #e3e3e3; }
+}
+
+/* Rognage photo de profil : rond deplaçable/zoom, pas de crop auto. */
+#avatarCropOverlay {
+  position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; box-sizing: border-box;
+}
+#avatarCropCard {
+  background: var(--surface, #fff); color: var(--text, #111);
+  border-radius: 28px; padding: 20px; width: min(92vw, 420px);
+  box-sizing: border-box; text-align: center;
+}
+#avatarCropCard h2 { margin: 0 0 6px; }
+#avatarCropCanvas {
+  width: min(82vw, 360px); height: min(82vw, 360px);
+  border-radius: 18px; touch-action: none; cursor: grab;
+  background: #111;
+}
+#avatarCropCanvas:active { cursor: grabbing; }
+.avatar-crop-zoom { display: block; margin-top: 12px; text-align: left; }
+.avatar-crop-zoom input { width: 100%; }
+.avatar-crop-actions {
+  display: flex; gap: 12px; justify-content: flex-end; margin-top: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  #avatarCropCard { background: #211f26; color: #e6e0e9; }
+}
+
+#storyAudienceOverlay{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#storyAudienceOverlay.hidden{display:none}
+#storyAudienceCard{background:var(--surface,#fff);color:var(--text,#111);border-radius:28px;padding:20px;width:min(92vw,420px);box-sizing:border-box}
+.story-audience-btn{display:block;width:100%;text-align:left;border:1px solid #d7deea;background:transparent;color:inherit;border-radius:18px;padding:14px 16px;margin:10px 0;cursor:pointer;font:inherit}
+.story-audience-btn strong,.story-audience-btn span{display:block}
+.story-audience-btn span{opacity:.72;margin-top:3px}
+
+/* Liquid Glass */
+header,#composer,.card,.bubble.theirs,#tabs button,.story-tile{
+ background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.30));
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid rgba(255,255,255,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 28px rgba(31,38,135,.10);
+}
+#composer{border-radius:28px;margin:8px;padding-left:10px;padding-right:10px}
+.bubble.mine{background:linear-gradient(135deg,rgba(11,87,208,.88),rgba(66,133,244,.72));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(11,87,208,.22)}
+@media(prefers-color-scheme:dark){header,#composer,.card,.bubble.theirs{background:linear-gradient(135deg,rgba(45,48,55,.62),rgba(25,27,32,.38));border-color:rgba(255,255,255,.18)}}
+
+/* Appels audio WebRTC (feat:7) */
+#callOverlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(8, 20, 40, .88);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; box-sizing: border-box;
+}
+#callCard {
+  width: 100%; max-width: 380px; text-align: center; color: #fff;
+  padding: calc(24px + env(safe-area-inset-top)) 20px
+    calc(24px + env(safe-area-inset-bottom));
+}
+.avatar-call {
+  width: 104px; height: 104px; font-size: 42px; margin: 0 auto;
+}
+.avatar-call.ringing { animation: call-pulse 1.2s ease-in-out infinite; }
+@keyframes call-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.35); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(255,255,255,0); }
+}
+#callName { font-size: 26px; font-weight: 650; margin-top: 16px; }
+#callPeerId { color: rgba(255,255,255,.75); margin-top: 4px; }
+#callStatus { font-size: 17px; margin-top: 14px; }
+#callDuration {
+  font-size: 16px; margin-top: 6px; min-height: 20px;
+  font-variant-numeric: tabular-nums; color: rgba(255,255,255,.85);
+}
+#callRemoteAudio { display: none; }
+#callActions {
+  display: flex; gap: 12px; justify-content: center;
+  flex-wrap: wrap; margin-top: 26px;
+}
+.call-action {
+  border: none; border-radius: 999px; padding: 15px 24px;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  min-width: 132px;
+}
+.call-accept { background: #1e8e3e; color: #fff; }
+.call-decline, .call-hangup { background: #d93025; color: #fff; }
+.call-mute { background: rgba(255,255,255,.16); color: #fff; }
+.call-mute.muted { background: #f9ab00; color: #202124; }
+#callNoticeOverlay {
+  position: fixed; inset: 0; z-index: 81;
+  background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; box-sizing: border-box;
+}
+#callNoticeCard {
+  width: 100%; max-width: 380px; background: #fff; color: #1f1f1f;
+  border-radius: 28px; padding: 24px 22px 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.28);
+}
+#callNoticeCard h2 { margin: 0 0 10px; font-size: 20px; }
+#callNoticeText { line-height: 1.5; margin: 0 0 8px; }
+@media (prefers-color-scheme: dark) {
+  #callNoticeCard { background: #211f26; color: #e6e0e9; }
 }

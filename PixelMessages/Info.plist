@@ -30,11 +30,12 @@
 	</array>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleDefault</string>
-	<!-- Permissions : micro pour les messages vocaux, photos/caméra
+	<!-- Permissions : micro pour les messages vocaux et les appels
+     audio WebRTC, photos/caméra
 	     pour envoyer une photo et la photo de profil. Backend en
 	     https, ATS standard, aucune exception. -->
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Pixel Messages utilise le micro uniquement quand tu enregistres un message vocal.</string>
+	<string>Pixel Messages utilise le micro uniquement quand tu enregistres un message vocal ou quand tu passes ou acceptes un appel audio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pixel Messages accède à tes photos uniquement quand tu en choisis une à envoyer ou comme photo de profil.</string>
 	<key>NSCameraUsageDescription</key>
