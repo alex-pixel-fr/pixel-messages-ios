@@ -1,18 +1,64 @@
-name: Build IPA (non signé)
+name: Build IPA (non signe)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
-      - name: Récupérer le code
+      - name: Recuperer le code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Importer le zip 3.21 si present
+        run: |
+          if [ -f pixel-messages-ios.zip ]; then
+            rm -rf /tmp/import
+            mkdir -p /tmp/import
+            unzip -q pixel-messages-ios.zip -d /tmp/import
+            echo "Contenu du zip :"
+            find /tmp/import -maxdepth 3 -print | head -n 100
+            PROJ=$(find /tmp/import -maxdepth 4 -name 'PixelMessages.xcodeproj' -print | head -n 1)
+            if [ -z "$PROJ" ]; then
+              PROJ=$(find /tmp/import -maxdepth 4 -name '*.xcodeproj' -print | head -n 1)
+            fi
+            echo "Projet trouve : $PROJ"
+            test -n "$PROJ"
+            SRC=$(dirname "$PROJ")
+            echo "Racine source : $SRC"
+            cp .github/workflows/build-ipa.yml /tmp/build-ipa.yml
+            rsync -a --delete --exclude '.git/' --exclude 'pixel-messages-ios.zip' --exclude 'build/' --exclude 'Payload/' --exclude '*.ipa' "$SRC"/ ./
+            mkdir -p .github/workflows
+            cp /tmp/build-ipa.yml .github/workflows/build-ipa.yml
+            rm -f pixel-messages-ios.zip
+            rm -rf __MACOSX
+            find . -name '.DS_Store' -delete
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git status --short
+            if git diff --cached --quiet; then
+              echo "Aucun changement a committer."
+            else
+              git commit -m "Version 3.21"
+              git push origin HEAD:main
+            fi
+          else
+            echo "Aucun zip a importer, compilation du code present."
+          fi
+          ls -la
+
       - name: Versions Xcode
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+          ls -la
+          xcodebuild -list -project PixelMessages.xcodeproj
+
       - name: Compiler (sans signature)
         run: |
           xcodebuild \
@@ -25,19 +71,34 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+
       - name: Fabriquer l'IPA
         run: |
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          echo "App trouvée : $APP_PATH"
+          echo "App trouvee : $APP_PATH"
           test -n "$APP_PATH"
           rm -rf Payload PixelMessages.ipa
           mkdir Payload
           cp -R "$APP_PATH" Payload/
           zip -r PixelMessages.ipa Payload
           ls -lh PixelMessages.ipa
+
       - name: Publier l'IPA en artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PixelMessages-ipa
+          name: PixelMessages-3.21-ipa
           path: PixelMessages.ipa
           if-no-files-found: error
+
+      - name: Publier la release v3.21
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="PixelMessages 3.21 - IPA non signe compile sur macos-latest via GitHub Actions. A signer avec AltStore ou SideStore."
+          if gh release view v3.21 >/dev/null 2>&1; then
+            gh release upload v3.21 PixelMessages.ipa --clobber
+            gh release edit v3.21 --title "PixelMessages 3.21" --notes "$NOTES"
+          else
+            gh release create v3.21 PixelMessages.ipa --target "$(git rev-parse HEAD)" --title "PixelMessages 3.21" --notes "$NOTES"
+          fi
+          gh release view v3.21 --json url,tagName,name,assets
