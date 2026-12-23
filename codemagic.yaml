@@ -1,0 +1,44 @@
+# Alternative gratuite aux Mac GitHub Actions : Codemagic,
+# compte personnel gratuit = 250 min/mois sur Mac mini M2.
+# IPA NON SIGNÉE, signée ensuite par AltStore avec l'Apple ID gratuit.
+
+workflows:
+  pixel-messages-ipa:
+    name: Pixel Messages IPA (non signée)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Compiler (sans signature)
+        script: |
+          xcodebuild -version
+          xcodebuild \
+            -project PixelMessages.xcodeproj \
+            -scheme PixelMessages \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Fabriquer l'IPA
+        script: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App trouvée : $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload PixelMessages.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r PixelMessages.ipa Payload
+          ls -lh PixelMessages.ipa
+    artifacts:
+      - PixelMessages.ipa
